@@ -1,14 +1,5 @@
 const DEFAULTS = { enabled: true, disabledHosts: [], blockedCount: 0 };
 const SUPPORTED = ["twitch.tv", "youtube.com"];
-function baseHost(url) { try { const h = new URL(url).hostname.toLowerCase(); return SUPPORTED.find(d => h === d || h.endsWith("." + d)) || null; } catch { return null; } }
-async function syncRules() {
-  const data = await chrome.storage.local.get(DEFAULTS);
-  const active = data.enabled ? SUPPORTED.filter(h => !data.disabledHosts.includes(h)) : [];
-  const rules = active.map((host, i) => ({ id: 1000 + i, priority: 2, action: { type: "allowAllRequests" }, condition: { initiatorDomains: [host], resourceTypes: ["main_frame","sub_frame"] } }));
-  // Static rules handle known ad domains. Dynamic allow rules allow per-site opt-out.
-  await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [1000, 1001], addRules: rules.filter(r => !active.includes(r.condition.initiatorDomains[0])) });
-  await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: data.enabled ? ["baseline"] : [], disableRulesetIds: data.enabled ? [] : ["baseline"] });
-}
 async function updateProtection() {
   const data = await chrome.storage.local.get(DEFAULTS);
   const disabled = new Set(data.disabledHosts);
