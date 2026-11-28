@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "StreamShield — proteção de navegação",
+  "version": "0.1.0",
+  "description": "Proteção experimental contra anúncios e rastreadores, com controles por site.",
+  "permissions": [
+    "storage",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://*.twitch.tv/*",
+    "*://*.youtube.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "StreamShield"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "baseline",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  }
+}
